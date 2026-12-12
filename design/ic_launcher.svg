@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- ============================================================
+       NBS2Droid 图标：Minecraft 音符盒（顶部截面）+ 中间 NTM 字样
+       纯矢量，方块感用矩形拼，不做渐变依赖，任何尺寸都清晰
+       ============================================================ -->
+  <defs>
+    <!-- 木质表面：Minecraft 音符盒本体是深棕色橡木 -->
+    <linearGradient id="woodFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a32"/>
+      <stop offset="1" stop-color="#5c3a1e"/>
+    </linearGradient>
+    <linearGradient id="woodEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3c2412"/>
+      <stop offset="1" stop-color="#241408"/>
+    </linearGradient>
+    <!-- 中间的黑色唱针盘（音符盒顶部中央的深色圆盘） -->
+    <radialGradient id="disc" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#2b2b30"/>
+      <stop offset="0.7" stop-color="#141418"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </radialGradient>
+    <linearGradient id="letterFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset="1" stop-color="#e8c66a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角底板（启动器图标遮罩用圆形/方圆形都安全） -->
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#woodEdge)"/>
+
+  <!-- 木块主体：顶部面 -->
+  <rect x="36" y="36" width="440" height="440" rx="64" fill="url(#woodFace)"/>
+
+  <!-- 木板纹理：几条横向接缝，暗示橡木材质 -->
+  <g stroke="#4a2e16" stroke-width="7" opacity="0.55">
+    <line x1="36" y1="132" x2="476" y2="132"/>
+    <line x1="36" y1="380" x2="476" y2="380"/>
+  </g>
+  <g stroke="#a06c3c" stroke-width="5" opacity="0.30">
+    <line x1="36" y1="140" x2="476" y2="140"/>
+    <line x1="36" y1="388" x2="476" y2="388"/>
+  </g>
+
+  <!-- 顶部高光：左上受光，右侧阴影，做出方块立体感 -->
+  <path d="M100 36 H436 a64 64 0 0 1 64 64 V150 L36 470 V100 a64 64 0 0 1 64 -64 z"
+        fill="#ffffff" opacity="0.10"/>
+  <path d="M412 36 a64 64 0 0 1 64 64 v340 a64 64 0 0 1 -64 64 H150 z"
+        fill="#000000" opacity="0.16"/>
+
+  <!-- 音符盒中心的唱盘 -->
+  <circle cx="256" cy="256" r="176" fill="#1a1008" opacity="0.85"/>
+  <circle cx="256" cy="256" r="164" fill="url(#disc)"/>
+  <!-- 唱片纹路 -->
+  <g fill="none" stroke="#3a3a44" stroke-width="3" opacity="0.85">
+    <circle cx="256" cy="256" r="150"/>
+    <circle cx="256" cy="256" r="132"/>
+    <circle cx="256" cy="256" r="114"/>
+    <circle cx="256" cy="256" r="96"/>
+  </g>
+  <ellipse cx="196" cy="190" rx="70" ry="38" fill="#ffffff" opacity="0.07"
+           transform="rotate(-32 196 190)"/>
+
+  <!-- 中心金色环 -->
+  <circle cx="256" cy="256" r="88" fill="none" stroke="url(#letterFill)"
+          stroke-width="9" opacity="0.95"/>
+
+  <!-- ===== 中间 NTM 三个字母 ===== -->
+  <g font-family="DejaVu Sans, Verdana, Helvetica, Arial, sans-serif"
+     font-size="104" font-weight="700" text-anchor="middle"
+     fill="url(#letterFill)" stroke="#3a2410" stroke-width="2.5">
+    <text x="256" y="292" letter-spacing="4">NTM</text>
+  </g>
+
+  <!-- 字母下方的小装饰：一条音符符杠 -->
+  <g fill="url(#letterFill)" opacity="0.9">
+    <rect x="228" y="330" width="56" height="7" rx="3.5"/>
+  </g>
+
+  <!-- 外框描边，压住边缘防糊 -->
+  <rect x="8" y="8" width="496" height="496" rx="96"
+        fill="none" stroke="#0e0703" stroke-width="10"/>
+</svg>

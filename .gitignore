@@ -1,0 +1,37 @@
+# ─── 构建产物（本地生成，不入库）─────────────────────────
+build/
+out/
+classes/
+dexout/
+gen/
+*.apk
+*.dex
+*.class
+*.jar
+!assets/extendednoteblock/*.jar
+
+# ─── 签名密钥（绝对不能上传）───────────────────────────
+*.keystore
+*.jks
+*.p12
+keystore.properties
+local-debug.keystore
+!keystore.properties.example
+
+# ─── 运行时资源 ────────────────────────────────────────
+# rootfs.tar.gz（Alpine 运行时）和 gm-samples.js（GM 采样）故意入库：
+# 少了它们克隆下来就构建不出能用的 APK，为新贡献者省一步。
+# 合计约 18MB，可接受。
+# 只是它们的重新生成脚本见 tools/。
+
+# ─── 临时文件 ──────────────────────────────────────────
+*.pyc
+__pycache__/
+*.log
+tmp/
+stage/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+nbs2droid.sh

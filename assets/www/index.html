@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111418">
+<title>NBS-to-Minecraft</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ 左侧导航（对齐原版 MSFluentWindow）═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">♪</span>
+      <span class="brand-text">
+        <span class="brand-name">NBS-to-Minecraft</span>
+        <span class="brand-sub" id="status-text">初始化中…</span>
+      </span>
+      <span class="dot" id="status-dot"></span>
+    </div>
+
+    <nav class="nav-main" id="nav-main" role="tablist" aria-label="主导航">
+      <button class="nav-item is-active" type="button" role="tab" aria-selected="true" data-page="home">
+        <span class="nav-ico">⌂</span><span class="nav-label">导出</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="groups">
+        <span class="nav-ico">▦</span><span class="nav-label">轨道分组</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="instruments">
+        <span class="nav-ico">♫</span><span class="nav-label">音色映射</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="utilities">
+        <span class="nav-ico">⚙</span><span class="nav-label">计算器</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="plugins">
+        <span class="nav-ico">✦</span><span class="nav-label">插件</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="wiki">
+        <span class="nav-ico">▤</span><span class="nav-label">使用说明</span>
+      </button>
+    </nav>
+
+    <div class="nav-spacer"></div>
+
+    <nav class="nav-foot" id="nav-foot" role="tablist" aria-label="辅助导航">
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="log">
+        <span class="nav-ico">▸_</span><span class="nav-label">运行日志</span>
+      </button>
+      <button class="nav-item" type="button" id="btn-theme" aria-label="切换主题">
+        <span class="nav-ico">◑</span><span class="nav-label" id="theme-label">外观</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" aria-selected="false" data-page="about">
+        <span class="nav-ico">ⓘ</span><span class="nav-label">关于</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ═══════════════ 右侧内容区 ═══════════════ -->
+  <main id="main" class="content">
+
+    <div class="banner" id="bridge-banner" hidden>
+      <span class="banner-text" id="bridge-banner-text"></span>
+      <button class="btn btn-sm btn-ghost" id="bridge-retry" type="button">重新检测</button>
+    </div>
+
+    <!-- ─────────── 创作项目 ─────────── -->
+    <section class="page is-active" id="page-home" data-page="home">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">导出</h1>
+          <p class="page-desc">选曲 → 查看音域分析 → 设置输出 → 开始导出。</p>
+        </div>
+      </header>
+
+      <div class="page-body home-grid">
+
+        <!-- 左栏：歌曲概览 -->
+        <div class="col">
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">当前歌曲</h2>
+              <button class="btn btn-sm btn-ghost" id="btn-pick" type="button">选择 .nbs</button>
+            </div>
+            <div class="song-head">
+              <div class="song-text">
+                <p class="song-title" id="song-title">还没有选择歌曲</p>
+                <p class="song-meta" id="song-meta">点右上角「选择 .nbs」载入歌曲。</p>
+              </div>
+            </div>
+            <div class="metrics" id="home-metrics" hidden>
+              <div class="metric"><span class="metric-value" id="m-notes">—</span><span class="metric-label">音符数</span></div>
+              <div class="metric"><span class="metric-value" id="m-layers">—</span><span class="metric-label">使用轨道数</span></div>
+              <div class="metric"><span class="metric-value" id="m-range">—</span><span class="metric-label">超出原版音域</span></div>
+              <div class="metric"><span class="metric-value" id="m-custom">—</span><span class="metric-label">需要拓展音色</span></div>
+            </div>
+            <p class="analysis" id="analysis-status">载入后会自动分析音域和音色。</p>
+            <p class="loading-line" id="inspect-loading" hidden><span class="spinner"></span>正在读取曲目信息…</p>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">导出设置</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="sel-version">目标游戏版本</label>
+                <div class="select-wrap">
+                  <select id="sel-version"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sel-type">导出格式</label>
+                <div class="select-wrap">
+                  <select id="sel-type">
+                    <option value="schematic">WorldEdit · .schem</option>
+                    <option value="mcfunction">命令函数（不推荐） · .mcfunction</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="input-outname">文件名<span class="label-hint">不用写扩展名，按格式自动补</span></label>
+              <input class="input" type="text" id="input-outname" autocomplete="off" spellcheck="false" placeholder="留空则用歌曲名">
+            </div>
+            <div class="field">
+              <label>保存到</label>
+              <div class="dir-row">
+                <input class="input input-readonly" type="text" id="input-outdir" readonly>
+                <button class="btn btn-ghost btn-sm" id="btn-pick-dir" type="button">选择目录</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右栏：操作 -->
+        <div class="col">
+          <section class="card">
+            <h2 class="card-title">项目</h2>
+            <div class="action-list">
+              <button class="btn btn-block" id="btn-load-config" type="button">载入已保存项目</button>
+              <button class="btn btn-block" id="btn-save-config" type="button">保存当前项目</button>
+              <button class="btn btn-primary btn-block btn-lg" id="btn-start" type="button">开始生成结构</button>
+            </div>
+            <p class="hint" id="home-hint">全部在本机离线完成，不会上传任何文件。</p>
+          </section>
+
+          <section class="card" id="progress-card" hidden>
+            <div class="progress-head">
+              <h2 class="card-title">生成进度</h2>
+              <span class="progress-pct" id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <p class="progress-msg" id="progress-msg">准备中…</p>
+            <div class="log-box" id="home-log"></div>
+            <div class="action-list" id="progress-actions" hidden>
+              <button class="btn btn-block btn-primary" id="btn-open-result" type="button">打开所在目录</button>
+            </div>
+          </section>
+
+          <section class="card" id="result-card" hidden>
+            <h2 class="card-title">导出结果</h2>
+            <div class="result-grid" id="result-grid"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── 轨道布局 ─────────── -->
+    <section class="page" id="page-groups" data-page="groups">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">轨道分组</h1>
+          <p class="page-desc">把 NBS 轨道路由到不同位置；每组用同一套方块和生成方式。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-sm" id="btn-add-group" type="button">添加组</button>
+          <button class="btn btn-sm" id="btn-dup-group" type="button">复制组</button>
+          <button class="btn btn-sm btn-danger" id="btn-remove-group" type="button">删除组</button>
+          <button class="btn btn-sm" id="btn-check-project" type="button">创作检查</button>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <p class="caption" id="groups-summary">轨道 ID 从 0 开始；多个 ID 用英文逗号分隔。</p>
+        <p class="caption" id="groups-empty" hidden>还没有轨道分组。点「添加组」开始，或回到创作项目载入 NBS 后自动生成。</p>
+        <div class="table-wrap" id="groups-table-wrap" hidden>
+          <table class="data-table" id="groups-table">
+            <thead>
+              <tr>
+                <th data-col="id">ID</th>
+                <th data-col="x">起点 X</th>
+                <th data-col="y">起点 Y</th>
+                <th data-col="z">起点 Z</th>
+                <th data-col="pick">位置</th>
+                <th data-col="layers">NBS 轨道 ID</th>
+                <th data-col="block-base">基础方块</th>
+                <th data-col="block-cover">覆盖方块</th>
+                <th data-col="generation_mode">生成模式</th>
+                <th data-col="offset_mode">偏移模式</th>
+                <th data-col="ops">操作</th>
+              </tr>
+            </thead>
+            <tbody id="groups-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── 音色映射 ─────────── -->
+    <section class="page" id="page-instruments" data-page="instruments">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">音色映射</h1>
+          <p class="page-desc">载入歌曲后自动列出用到的音色，点行尾播放试听原始音色。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-sm" id="btn-scan-instr" type="button">重新扫描</button>
+          <button class="btn btn-sm btn-primary" id="btn-auto-assign" type="button">一键智能分配</button>
+          <button class="btn btn-sm" id="btn-export-pack" type="button">导出映射</button>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- 空状态 -->
+        <div class="empty-state" id="instr-empty">
+          <div class="empty-icon">♪</div>
+          <p class="empty-title">还没有载入歌曲</p>
+          <p class="empty-desc">到「导出」页选择 .nbs 文件，回来后这里会自动列出歌曲用到的所有音色。</p>
+          <button class="btn btn-primary" id="btn-goto-home" type="button">去选歌</button>
+        </div>
+
+        <!-- 曲目信息 + 统计 -->
+        <section class="song-summary" id="instr-summary" hidden>
+          <div class="summary-song">
+            <p class="summary-title" id="instr-song-name">—</p>
+            <p class="summary-meta" id="instr-song-meta">—</p>
+          </div>
+          <div class="summary-stats">
+            <div class="stat-pill">
+              <span class="stat-num" id="stat-total">0</span><span class="stat-cap">种音色</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-num" id="stat-vanilla">0</span><span class="stat-cap">原版可用</span>
+            </div>
+            <div class="stat-pill is-warn">
+              <span class="stat-num" id="stat-ext">0</span><span class="stat-cap">需要拓展</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 音色列表 -->
+        <div class="instr-list" id="instr-list"></div>
+
+        <!-- 全局试听条 -->
+        <div class="listen-bar" id="listen-bar" hidden>
+          <button class="btn btn-sm" id="btn-play-all" type="button">▶ 顺序试听全部</button>
+          <button class="btn btn-sm" id="btn-play-song" type="button">🎵 整首试听</button>
+          <button class="btn btn-sm" id="btn-stop" type="button" disabled>■ 停止</button>
+          <span class="listen-hint">原版音色播放游戏原声采样；拓展音色播放模组自带音源</span>
+        </div>
+
+        <!-- 拓展参数 -->
+        <section class="card ext-settings" id="ext-body" hidden>
+          <h2 class="card-title">拓展音符盒设置</h2>
+          <p class="caption">这些音色会用模组方块生成，玩家需要安装 Extended Note Block。</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="sel-ext-version">模组版本</label>
+              <div class="select-wrap"><select id="sel-ext-version"></select></div>
+            </div>
+            <div class="field">
+              <label for="input-ext-velocity">力度</label>
+              <input class="input" type="text" inputmode="numeric" id="input-ext-velocity" value="100">
+            </div>
+            <div class="field">
+              <label for="input-ext-sustain">延音 (tick)</label>
+              <input class="input" type="text" inputmode="numeric" id="input-ext-sustain" value="40">
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ─────────── 实用工具 ─────────── -->
+    <section class="page" id="page-utilities" data-page="utilities">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">计算器</h1>
+          <p class="page-desc">换算音符盒音量与可听距离，规划红石走线用。</p>
+        </div>
+      </header>
+      <div class="page-body util-grid">
+        <section class="card">
+          <h2 class="card-title">音量 ↔ 距离 计算器</h2>
+          <div class="field-row">
+            <div class="field">
+              <label for="input-vol">音量（%）</label>
+              <input class="input" type="text" inputmode="numeric" id="input-vol" value="100">
+            </div>
+            <div class="field">
+              <label for="input-dist">可听距离（格）</label>
+              <input class="input" type="text" inputmode="numeric" id="input-dist" value="0">
+            </div>
+          </div>
+          <p class="caption">改动任一栏会同步换算另一栏。数据来自原版拟合曲线（R²≈0.99）。</p>
+        </section>
+        <section class="card">
+          <h2 class="card-title">参考对照表</h2>
+          <div class="table-wrap">
+            <table class="data-table" id="vol-table">
+              <thead><tr><th>音量 %</th><th>可听距离（格）</th></tr></thead>
+              <tbody id="vol-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ─────────── 插件 ─────────── -->
+    <section class="page" id="page-plugins" data-page="plugins">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">插件</h1>
+          <p class="page-desc">装上第三方插件，给应用加新功能，不用重装 APK。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-sm" id="btn-plugin-dir" type="button">插件目录</button>
+          <button class="btn btn-sm" id="btn-plugin-reload" type="button">重新加载</button>
+          <button class="btn btn-sm btn-primary" id="btn-plugin-install" type="button">安装插件</button>
+        </div>
+      </header>
+      <div class="page-body">
+        <div class="metrics plugin-metrics">
+          <div class="metric">
+            <span class="metric-label">已安装</span>
+            <span class="metric-value" id="plugin-count">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">运行中</span>
+            <span class="metric-value" id="plugin-active">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">加载失败</span>
+            <span class="metric-value" id="plugin-error-count">0</span>
+          </div>
+        </div>
+
+        <p class="plugin-warn callout callout-warn" id="plugin-warn" hidden></p>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">已安装插件</h2>
+            <span class="caption" id="plugin-summary"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="plugin-table">
+              <thead>
+                <tr>
+                  <th>插件</th><th>作者</th><th>状态</th><th>启用</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="plugin-tbody"></tbody>
+            </table>
+          </div>
+          <p class="caption">
+            插件是 .zip 包（含 plugin.json 与 plugin.js）或单个 .js 脚本。
+            插件跑在应用界面里，只能调用插件 API 提供的能力，拿不到额外的系统权限。
+          </p>
+        </section>
+
+        <section class="card" id="plugin-editor" hidden>
+          <div class="card-head">
+            <h2 class="card-title" id="plugin-editor-title">plugin.js</h2>
+            <div class="head-actions">
+              <button class="btn btn-sm btn-ghost" id="btn-plugin-close-editor" type="button">关闭</button>
+              <button class="btn btn-sm btn-primary" id="btn-plugin-save" type="button">保存</button>
+            </div>
+          </div>
+          <textarea class="plugin-code" id="plugin-editor-code" spellcheck="false"></textarea>
+          <p class="caption">保存后点「重新加载」让新代码生效。写坏了不影响应用本体，停用或删掉插件即可。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">写一个插件</h2>
+          </div>
+          <p class="caption">把下面这段存成 hello.js，用「安装插件」选进来就能跑。</p>
+          <pre class="plugin-sample" id="plugin-sample"></pre>
+        </section>
+      </div>
+    </section>
+
+    <!-- ─────────── 使用文档 ─────────── -->
+    <section class="page" id="page-wiki" data-page="wiki">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">使用说明</h1>
+          <p class="page-desc">从选曲、导出到导入游戏，以及拓展音符盒怎么用。</p>
+        </div>
+      </header>
+      <div class="page-body doc-body" id="wiki-content"></div>
+    </section>
+
+    <!-- ─────────── 运行日志 ─────────── -->
+    <section class="page" id="page-log" data-page="log">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">运行日志</h1>
+          <p class="page-desc">引擎完整输出，导出出错时先看这里。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-sm" id="btn-clear-log" type="button">清空</button>
+          <button class="btn btn-sm" id="btn-copy-log" type="button">复制全部</button>
+          <button class="btn btn-sm btn-primary" id="btn-save-log" type="button">保存日志文件</button>
+        </div>
+      </header>
+      <div class="page-body">
+        <p class="caption" id="log-file-path" hidden></p>
+        <div class="log-box log-box-full" id="log-full"></div>
+      </div>
+    </section>
+
+    <!-- ─────────── 关于 ─────────── -->
+    <section class="page" id="page-about" data-page="about">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">关于</h1>
+          <p class="page-desc">把 NBS 音乐转成 Minecraft 结构文件</p>
+        </div>
+      </header>
+      <div class="page-body doc-body" id="about-content"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-root" id="modal-root" hidden>
+  <div class="modal-mask" id="modal-mask"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 class="modal-title" id="modal-title"></h2>
+    <p class="modal-msg" id="modal-msg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel" type="button">取消</button>
+      <button class="btn btn-primary" id="modal-ok" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="defaults.js"></script>
+<script src="mock.js"></script>
+<script src="core.js"></script>
+<script src="coordmap.js"></script>
+<script src="plugins.js"></script>
+<script src="page-home.js"></script>
+<script src="page-groups.js"></script>
+<script src="blocks.js"></script>
+<script src="blockpicker.js"></script>
+<script src="gm-presets.js"></script>
+<script src="sounds/sounds_base64.js"></script>
+<script src="gm-samples.js"></script>
+<script src="preview-audio.js"></script>
+<script src="page-instruments.js"></script>
+<script src="page-utilities.js"></script>
+<script src="page-plugins.js"></script>
+<script src="page-docs.js"></script>
+</body>
+</html>
