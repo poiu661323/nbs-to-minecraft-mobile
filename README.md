@@ -9,6 +9,13 @@
 | 安卓版 | Android 7.0+ / arm64 | 独立 APK，装完即用 |
 | 桌面版 | Windows / Linux / macOS | Python 程序，原生窗口或浏览器 |
 
+## 下载
+
+不想自己构建的话，直接去 [Releases](https://github.com/poiu661323/nbs-to-minecraft-mobile/releases/latest) 下载：
+
+- `NBS2Droid.apk` —— 安卓版
+- `NBS2Droid-Desktop-*.zip` —— 桌面版（Windows 双击 `启动.bat`，Linux/macOS 跑 `./start.sh`）
+
 无需 Termux、无需手动装 Python、无需 WorldEdit 环境。
 
 ## 这是什么
